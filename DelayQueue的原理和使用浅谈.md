@@ -4,29 +4,102 @@ DelayQueue阻塞队列在我们系统开发中也常常会用到，例如：缓�
 
 CompareTo(Delayed o)：Delayed接口继承了Comparable接口，因此有了这个方法。
 getDelay(TimeUnit unit):这个方法返回到激活日期的剩余时间，时间单位由单位参数指定。
-
-`public class DelayEvent implements Delayed {`
-    `private Date startDate;`
-    `public DelayEvent(Date startDate) {`
-        `super();`
-        `this.startDate = startDate;`
-    `}`
-    `@Override`
-    `public int compareTo(Delayed o) {`
-        `long result = this.getDelay(TimeUnit.NANOSECONDS)`
-                `- o.getDelay(TimeUnit.NANOSECONDS);`
-        `if (result < 0) {`
-            `return -1;`
-        `} else if (result > 0) {`
-            `return 1;`
-        `} else {`
-            `return 0;`
-        `}`
-    `}`
-    `@Override`
-    `public long getDelay(TimeUnit unit) {`
-        `Date now = new Date();`
-        `long diff = startDate.getTime() - now.getTime();`
-        `return unit.convert(diff, TimeUnit.MILLISECONDS);`
-    `}`
-`}`
+```
+public class DelayEvent implements Delayed {
+    private Date startDate;
+    public DelayEvent(Date startDate) {
+        super();
+        this.startDate = startDate;
+    }
+    @Override
+    public int compareTo(Delayed o) {
+        long result = this.getDelay(TimeUnit.NANOSECONDS)
+                - o.getDelay(TimeUnit.NANOSECONDS);
+        if (result < 0) {
+            return -1;
+        } else if (result > 0) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+    @Override
+    public long getDelay(TimeUnit unit) {
+        Date now = new Date();
+        long diff = startDate.getTime() - now.getTime();
+        return unit.convert(diff, TimeUnit.MILLISECONDS);
+    }
+}
+```
+```
+public class DelayTask implements Runnable {
+    private int id;
+    private DelayQueue<DelayEvent> queue;
+    public DelayTask(int id, DelayQueue<DelayEvent> queue) {
+        super();
+        this.id = id;
+        this.queue = queue;
+    }
+    @Override
+    public void run() {
+        Date now = new Date();
+        Date delay = new Date();
+        delay.setTime(now.getTime() + id * 1000);
+        System.out.println("Thread " + id + " " + delay);
+        for (int i = 0; i < 100; i++) {
+            DelayEvent delayEvent = new DelayEvent(delay);
+            queue.add(delayEvent);
+        }
+    }
+}
+```
+```
+public class DelayDequeMain {
+    public static void main(String[] args) throws Exception {
+        DelayQueue<DelayEvent> queue = new DelayQueue<DelayEvent>();
+        Thread threads[] = new Thread[5];
+        for (int i = 0; i < threads.length; i++) {
+            DelayTask task = new DelayTask(i + 1, queue);
+            threads[i] = new Thread(task);
+        }
+        for (int i = 0; i < threads.length; i++) {
+            threads[i].start();
+        }
+        for (int i = 0; i < threads.length; i++) {
+            try {
+                threads[i].join();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        do {
+            int counter = 0;
+            DelayEvent delayEvent;
+            do {
+                delayEvent = queue.poll();
+                if (delayEvent != null) {
+                    counter++;
+                }
+            } while (delayEvent != null);
+            System.out.println("At " + new Date() + " you have read " + counter+ " event");
+            TimeUnit.MILLISECONDS.sleep(500);
+        } while (queue.size() > 0);
+    }
+}
+```
+Thread 3 Fri May 06 11:00:20 CST 2016
+Thread 1 Fri May 06 11:00:18 CST 2016
+Thread 5 Fri May 06 11:00:22 CST 2016
+Thread 4 Fri May 06 11:00:21 CST 2016
+Thread 2 Fri May 06 11:00:19 CST 2016
+At Fri May 06 11:00:17 CST 2016 you have read 0 event
+At Fri May 06 11:00:18 CST 2016 you have read 0 event
+At Fri May 06 11:00:18 CST 2016 you have read 100 event
+At Fri May 06 11:00:19 CST 2016 you have read 0 event
+At Fri May 06 11:00:19 CST 2016 you have read 100 event
+At Fri May 06 11:00:20 CST 2016 you have read 0 event
+At Fri May 06 11:00:20 CST 2016 you have read 100 event
+At Fri May 06 11:00:21 CST 2016 you have read 0 event
+At Fri May 06 11:00:21 CST 2016 you have read 100 event
+At Fri May 06 11:00:22 CST 2016 you have read 0 event
+At Fri May 06 11:00:22 CST 2016 you have read 100 event
