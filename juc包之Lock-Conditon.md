@@ -1,3 +1,4 @@
+```
 package locks;
 
 
@@ -109,3 +110,4 @@ public class AppOfficial {
 		t2.start();
 	}
 }
+```
