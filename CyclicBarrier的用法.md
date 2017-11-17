@@ -2,44 +2,45 @@ CyclicBarrier是一个同步辅助类，它允许一组线程互相等待，直�
 
 　　CyclicBarrier类似于CountDownLatch也是个计数器， 不同的是CyclicBarrier数的是调用了CyclicBarrier.await()进入等待的线程数， 当线程数达到了CyclicBarrier初始时规定的数目时，所有进入等待状态的线程被唤醒并继续。 CyclicBarrier就象它名字的意思一样，可看成是个障碍， 所有的线程必须到齐后才能一起通过这个障碍。 CyclicBarrier初始时还可带一个Runnable的参数，此Runnable任务在CyclicBarrier的数目达到后，所有其它线程被唤醒前被执行。
 
-package com.thread;
- 2 import java.util.concurrent.CyclicBarrier;
- 3 import java.util.concurrent.ExecutorService;
- 4 import java.util.concurrent.Executors;
- 5 import java.util.concurrent.Semaphore;
- 6 
- 7 public class CyclicBarrierTest {
- 8 
- 9     public static void main(String[] args) {
-10         ExecutorService service = Executors.newCachedThreadPool();
-11         final  CyclicBarrier cb = new CyclicBarrier(3);//创建CyclicBarrier对象并设置3个公共屏障点
-12         for(int i=0;i<3;i++){
-13             Runnable runnable = new Runnable(){
-14                     public void run(){
-15                     try {
-16                         Thread.sleep((long)(Math.random()*10000));    
-17                         System.out.println("线程" + Thread.currentThread().getName() + 
-18                                 "即将到达集合地点1，当前已有" + cb.getNumberWaiting() + "个已经到达，正在等候");                        
-19                         cb.await();//到此如果没有达到公共屏障点，则该线程处于等待状态，如果达到公共屏障点则所有处于等待的线程都继续往下运行
-20                         
-21                         Thread.sleep((long)(Math.random()*10000));    
-22                         System.out.println("线程" + Thread.currentThread().getName() + 
-23                                 "即将到达集合地点2，当前已有" + cb.getNumberWaiting() + "个已经到达，正在等候");                        
-24                         cb.await();    
-25                         Thread.sleep((long)(Math.random()*10000));    
-26                         System.out.println("线程" + Thread.currentThread().getName() + 
-27                                 "即将到达集合地点3，当前已有" + cb.getNumberWaiting() + "个已经到达，正在等候");                        
-28                         cb.await();                        
-29                     } catch (Exception e) {
-30                         e.printStackTrace();
-31                     }                
-32                 }
-33             };
-34             service.execute(runnable);
-35         }
-36         service.shutdown();
-37     }
-38 }
+`package com.thread;`
+ `2 import java.util.concurrent.CyclicBarrier;`
+ `3 import java.util.concurrent.ExecutorService;`
+ `4 import java.util.concurrent.Executors;`
+ `5 import java.util.concurrent.Semaphore;`
+ `6 `
+ `7 public class CyclicBarrierTest {`
+ `8 `
+ `9     public static void main(String[] args) {`
+`10         ExecutorService service = Executors.newCachedThreadPool();`
+`11         final  CyclicBarrier cb = new CyclicBarrier(3);//创建CyclicBarrier对象并设置3个公共屏障点`
+`12         for(int i=0;i<3;i++){`
+`13             Runnable runnable = new Runnable(){`
+`14                     public void run(){`
+`15                     try {`
+`16                         Thread.sleep((long)(Math.random()*10000));    `
+`17                         System.out.println("线程" + Thread.currentThread().getName() + `
+`18                                 "即将到达集合地点1，当前已有" + cb.getNumberWaiting() + "个已经到达，正在等候");                        `
+`19                         cb.await();//到此如果没有达到公共屏障点，则该线程处于等待状态，如果达到公共屏障点则所有处于等待的线程都继续往下运行`
+`20                         `
+`21                         Thread.sleep((long)(Math.random()*10000));    `
+`22                         System.out.println("线程" + Thread.currentThread().getName() + `
+`23                                 "即将到达集合地点2，当前已有" + cb.getNumberWaiting() + "个已经到达，正在等候");                        `
+`24                         cb.await();    `
+`25                         Thread.sleep((long)(Math.random()*10000));    `
+`26                         System.out.println("线程" + Thread.currentThread().getName() + `
+`27                                 "即将到达集合地点3，当前已有" + cb.getNumberWaiting() + "个已经到达，正在等候");                        `
+`28                         cb.await();                        `
+`29                     } catch (Exception e) {`
+`30                         e.printStackTrace();`
+`31                     }                `
+`32                 }`
+`33             };`
+`34             service.execute(runnable);`
+`35         }`
+`36         service.shutdown();`
+`37     }`
+`38 }`
+
 
 线程pool-1-thread-1即将到达集合地点1，当前已有0个已经到达，正在等候
 线程pool-1-thread-3即将到达集合地点1，当前已有1个已经到达，正在等候
@@ -109,3 +110,4 @@ package com.thread;
 线程pool-1-thread-3即将到达集合地点3，当前已有1个已经到达，正在等候
 线程pool-1-thread-2即将到达集合地点3，当前已有2个已经到达，正在等候
 ********我最先执行***********
+***
