@@ -87,6 +87,7 @@ public class DelayDequeMain {
     }
 }
 ```
+```
 Thread 3 Fri May 06 11:00:20 CST 2016
 Thread 1 Fri May 06 11:00:18 CST 2016
 Thread 5 Fri May 06 11:00:22 CST 2016
@@ -103,3 +104,4 @@ At Fri May 06 11:00:21 CST 2016 you have read 0 event
 At Fri May 06 11:00:21 CST 2016 you have read 100 event
 At Fri May 06 11:00:22 CST 2016 you have read 0 event
 At Fri May 06 11:00:22 CST 2016 you have read 100 event
+```
